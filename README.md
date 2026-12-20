@@ -13,7 +13,7 @@ Everything you need to edit is in that one file.
 - **Reels**: put vertical videos in `assets/reels/` and set `src`, or set `ig` to a reel shortcode to embed it.
   Set `views` to the real number from Instagram Insights. The chip says "views soon" until you do; the site never makes up a number.
 - **Music**: the Spotify artist player and the Apple Music catalogue (releases, years and artwork) load live in the visitor's browser from the IDs in `data.js`.
-  To hand-pick the order instead, fill `tracks`.
+  `tracks` already holds the 12 releases pulled from Apple Music (Dec 2026) as a fallback. Set `liveCatalogue: false` to keep your own order.
 - **YouTube**: set `links.youtube`, and `youtubeVideoId` to feature one video.
 - **Contact**: set `contact` to a booking email.
 

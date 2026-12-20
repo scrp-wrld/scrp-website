@@ -481,7 +481,8 @@ function renderTracks(list) {
 
 // Apple's public catalogue, loaded live in the visitor's browser (JSONP, no key needed).
 function appleCatalogue() {
-  if (D.tracks?.length) { renderTracks(D.tracks); return; }
+  if (D.tracks?.length) renderTracks(D.tracks);
+  if (D.liveCatalogue === false) return;
   const cb = "scrpItunes" + Date.now();
   window[cb] = data => {
     delete window[cb];
