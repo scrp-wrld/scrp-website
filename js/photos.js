@@ -76,7 +76,8 @@ export function flipbook() {
 }
 
 /* ------------------------------------------------------------- darkroom */
-const SHOOT = ["shoot-10", "shoot-05", "shoot-09", "shoot-02", "shoot-13", "shoot-08", "shoot-15", "shoot-23", "shoot-12", "shoot-07", "shoot-22", "shoot-18", "shoot-01", "shoot-19", "shoot-14", "shoot-03"];
+// one frame per look: the shoot has near-identical bursts, so only the strongest of each is shown
+const SHOOT = ["shoot-10", "shoot-05", "shoot-09", "shoot-13", "shoot-08", "shoot-15", "shoot-07", "shoot-18", "shoot-22"];
 const FX = {
   gold(src, W, H, ctx) {
     ctx.drawImage(src, 0, 0, W, H);

@@ -1,5 +1,4 @@
 // SCRP — motion and VFX. No framework; one shared ASCII engine drives every canvas.
-import { turntable, terrain, keyboard, phosphor } from "../vendor/hairline.js";
 import { mountPlayer, playRelease } from "./player.js";
 import { mountCrate } from "./discography.js";
 import { heroFigure, flipbook, darkroom, scrapbook, panorama, trail } from "./photos.js";
@@ -296,13 +295,14 @@ function cursor() {
   let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, parts = [];
   const size = () => { const d = Math.min(devicePixelRatio, 2); trail.width = innerWidth * d; trail.height = innerHeight * d; tx.setTransform(d, 0, 0, d, 0, 0); };
   size(); addEventListener("resize", size);
+  addEventListener("pointermove", () => root.classList.add("pointer-moved"), { once: true });
   addEventListener("pointermove", e => {
     const dx = e.clientX - x, dy = e.clientY - y;
     x = e.clientX; y = e.clientY;
     if (Math.hypot(dx, dy) > 6 && parts.length < 140)
       parts.push({ x, y, vx: dx * 0.04 + (Math.random() - 0.5), vy: dy * 0.04 - Math.random(), life: 1, ch: RAMP[12 + ((Math.random() * 9) | 0)] });
   });
-  document.addEventListener("pointerover", e => cur.classList.toggle("is-hover", !!e.target.closest("a, button, .reel, .machine, .sleeve, .scrap, .dr-tile")));
+  document.addEventListener("pointerover", e => cur.classList.toggle("is-hover", !!e.target.closest("a, button, .reel, .sleeve, .scrap, .dr-tile")));
   let tick = 0;
   const frame = () => {
     cx = lerp(cx, x, 0.22); cy = lerp(cy, y, 0.22);
@@ -340,17 +340,23 @@ function magnetic() {
 const fmt = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 function reels() {
   const track = $(".reels-track");
+  // never show empty frames: the section appears once a reel has a video or an Instagram shortcode
+  D.reels = (D.reels || []).filter(r => r.src || r.ig);
+  if (!D.reels.length) {
+    $(".reels").hidden = true;
+    $('.nav a[href="#reels"]')?.remove();
+    return;
+  }
   track.innerHTML = D.reels.map((r, i) => {
     const n = String(i + 1).padStart(2, "0");
     const views = typeof r.views === "number"
       ? `<span class="chip chip-views" aria-label="${r.views.toLocaleString("en")} views">${fmt.format(r.views)} views</span>`
-      : `<span class="chip chip-views is-pending">views soon</span>`;
+      : "";
     const chips = (r.chips || []).map(c => `<span class="chip">${escapeHtml(c)}</span>`).join("");
     let media;
     if (r.src) media = `<video muted loop playsinline preload="metadata" ${r.poster ? `poster="${escapeHtml(r.poster)}"` : ""} src="${escapeHtml(r.src)}"></video>`;
     else if (r.ig) media = `${r.poster ? `<img src="${escapeHtml(r.poster)}" alt="">` : `<canvas data-reel-ascii="${i}"></canvas>`}
       <button class="reel-play" data-ig="${escapeHtml(r.ig)}" aria-label="Play ${escapeHtml(r.title)}"><b>▶</b></button>`;
-    else media = `<canvas data-reel-ascii="${i}"></canvas><span class="reel-empty">reel ${n} lands here</span>`;
     return `<article class="reel reveal" role="listitem">
       <div class="chips"><span class="chip">S/${n}</span>${views}${chips}</div>
       <div class="reel-frame">${media}</div>
@@ -413,15 +419,6 @@ function reels() {
   addEventListener("scroll", onScroll, { passive: true });
 }
 
-/* -------------------------------------------------------------- machines */
-function machines() {
-  const make = { turntable, terrain, keyboard, phosphor };
-  $$(".fig").forEach(el => {
-    const read = $("[data-read]", el.closest(".machine"));
-    make[el.dataset.fig](el, { theme: "dark", intensity: 0.75, play: !reduced, onRead: txt => (read.textContent = txt) });
-  });
-}
-
 /* ------------------------------------------------------------------ wrld */
 let wrldProgress = 0;
 function wrld() {
@@ -460,7 +457,9 @@ function nav() {
 fillContent();
 scrambles();
 reels();
-reveal($$(".section-head, .reel, .crate-detail, .machine, .foot-inner, .vapi-copy"));
+// section numbers follow what is actually on the page
+$$("main > section:not([hidden]) .section-no").forEach((el, i) => (el.textContent = `S/${String(i + 1).padStart(2, "0")}`));
+reveal($$(".section-head, .reel, .crate-detail, .foot-inner, .vapi-copy"));
 nav();
 magnetic();
 cursor();
@@ -479,4 +478,3 @@ mountPlayer();
 mountCrate();
 heroFigure(); flipbook(); darkroom(); scrapbook(); panorama(); trail();
 document.querySelectorAll("[data-play-latest]").forEach(b => b.addEventListener("click", () => window.SCRP_CATALOG && playRelease(window.SCRP_CATALOG[0])));
-try { machines(); } catch (e) { console.warn("hairline", e); }

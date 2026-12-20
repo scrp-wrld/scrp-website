@@ -39,7 +39,6 @@ It writes `js/reels.js` (real titles, tags, dates and view counts) and downloads
 | Darkroom | The night shoot through five processes (gold leaf, ASCII, halftone, live glitch, raw); a lens shows the raw photo under the pointer; click for a lightbox. |
 | Scrapbook | Cut-out stickers, taped prints and gold stamps you can drag around; shuffle the table. |
 | WRLD | Manifesto fills with gold over the fog-carts night photo, which cuts to the fireworks at the end. |
-| The room | hairline figures (MIT, `vendor/`) in gold. |
 | Footer | Your photos trail behind the cursor over a giant ASCII SCRP. |
 
 Photos live in `assets/photos/` (`-sm` is the small size), cut-outs in `assets/cutouts/`, covers in `assets/covers/`.
@@ -48,4 +47,3 @@ Every animation has a `prefers-reduced-motion` fallback.
 ## Skills installed for future work (`.claude/skills/`)
 
 - `hallmark`: design rules and lint (`node .claude/skills/hallmark/scripts/sloplint.mjs index.html --render`).
-- `hairline-create`: draws new isometric figures on the hairline engine.

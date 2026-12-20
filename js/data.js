@@ -43,9 +43,7 @@ window.SCRP = {
 
   manifesto: [
     "Out of the scrap.",
-    "Into the gold.",
-    "Every bar weighed.",
-    "Every beat stamped S."
+    "Into the gold."
   ],
 
   contact: "" // booking email, e.g. "booking@example.com"
