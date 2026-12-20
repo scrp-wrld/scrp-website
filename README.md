@@ -17,6 +17,20 @@ Everything you need to edit is in that one file.
 - **YouTube**: set `links.youtube`, and `youtubeVideoId` to feature one video.
 - **Contact**: set `contact` to a booking email.
 
+## Instagram reels and view counts, automatically
+
+Instagram only serves reels and view counts to a logged-in owner, so the sync uses the official Graph API:
+
+1. Make @scrpwrld a professional account (Instagram app: Settings, Account type and tools, Switch to professional).
+2. At developers.facebook.com create an app, add "Instagram API with Instagram Login", and generate a long-lived token for @scrpwrld with `instagram_business_basic` and `instagram_business_manage_insights`.
+3. Run:
+
+```bash
+IG_TOKEN=your_token npm run sync:instagram
+```
+
+It writes `js/reels.js` (real titles, tags, dates and view counts) and downloads each video and cover into `assets/reels/`. Re-run it any time to refresh the numbers.
+
 ## What's in it
 
 - `js/main.js`: one ASCII engine (`AsciiField`) drives every canvas. Its character ramp ends in `S C R P`, so the densest gold is always the initials.

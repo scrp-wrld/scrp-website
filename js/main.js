@@ -2,6 +2,7 @@
 import { turntable, terrain, keyboard, phosphor } from "../vendor/hairline.js";
 
 const D = window.SCRP;
+if (window.SCRP_REELS?.length) D.reels = window.SCRP_REELS;
 const root = document.documentElement;
 root.classList.remove("no-js");
 root.classList.add("js");

@@ -1,17 +1,15 @@
 {
   "name": "scrp-website",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "npx serve .",
+    "sync:instagram": "node scripts/sync-instagram.mjs --download",
+    "lint": "node .claude/skills/hallmark/scripts/sloplint.mjs index.html"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/scrp-wrld/scrp-website.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/scrp-wrld/scrp-website/issues"
@@ -19,5 +17,6 @@
   "homepage": "https://github.com/scrp-wrld/scrp-website#readme",
   "dependencies": {
     "@lucasmarkes/hairline": "^0.5.1"
-  }
+  },
+  "private": true
 }
