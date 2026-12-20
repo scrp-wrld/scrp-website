@@ -8,14 +8,10 @@ npx serve .        # or: python3 -m http.server
 
 ## Fill it in: `js/data.js`
 
-Everything you need to edit is in that one file.
-
-- **Reels**: put vertical videos in `assets/reels/` and set `src`, or set `ig` to a reel shortcode to embed it.
-  Set `views` to the real number from Instagram Insights. The chip says "views soon" until you do; the site never makes up a number.
-- **Music**: the Spotify artist player and the Apple Music catalogue (releases, years and artwork) load live in the visitor's browser from the IDs in `data.js`.
-  `tracks` already holds the 12 releases pulled from Apple Music (Dec 2026) as a fallback. Set `liveCatalogue: false` to keep your own order.
-- **YouTube**: set `links.youtube`, and `youtubeVideoId` to feature one video.
-- **Contact**: set `contact` to a booking email.
+- **Reels**: video files in `assets/reels/` (`src`) or Instagram shortcodes (`ig`), plus real `views`. Or run the Instagram sync below.
+- **Music**: `js/catalog.js` holds all 12 releases, 32 tracks, covers and Apple's official 30 second previews.
+  After a new drop: `NODE_USE_ENV_PROXY=1 node scripts/sync-apple.mjs` (the env var only matters behind a proxy).
+- **YouTube** (`links.youtube`, `youtubeVideoId`) and **booking** (`contact`).
 
 ## Instagram reels and view counts, automatically
 
@@ -31,17 +27,23 @@ IG_TOKEN=your_token npm run sync:instagram
 
 It writes `js/reels.js` (real titles, tags, dates and view counts) and downloads each video and cover into `assets/reels/`. Re-run it any time to refresh the numbers.
 
-## What's in it
+## What's on the page
 
-- `js/main.js`: one ASCII engine (`AsciiField`) drives every canvas. Its character ramp ends in `S C R P`, so the densest gold is always the initials.
-  - Hero: liquid-gold field behind a giant ASCII **S**. The pointer bends it like a lens, a click sends a shockwave, and rows tear like VHS every few seconds.
-  - Reels: a pinned horizontal strip with chips above each video, 3D tilt and a specular edge. Empty frames loop an ASCII initial.
-  - Music: an ASCII record that you can flick to spin, the Spotify player, and a release list with artwork that follows the cursor.
-  - The room: [hairline](https://github.com/lucasmarkes/hairline) figures (turntable, levels, pads, signal) re-skinned in gold. MIT, vendored in `vendor/`.
-  - WRLD: the manifesto fills with gold as you scroll.
-  - Footer: a giant ASCII SCRP that scatters around the pointer.
-  - Also: an ASCII loader, a gold ASCII cursor trail, scramble text, magnetic buttons and static grain.
-- Every animation respects `prefers-reduced-motion`, and the content still shows with scripts off.
+| Section | What it does |
+| --- | --- |
+| Hero | Cut-out of SCRP in front of the gold wordmark, two gold pose echoes, liquid ASCII **S** behind. The figure and echoes pump with the bass when music plays. |
+| Player | Sticky bar on every screen: real 30s previews, queue across all releases, live frequency visualiser, spinning cover, seek, space to play/pause. |
+| The crate | 3D coverflow of every release (drag, wheel, arrow keys, filter by album/EP/single). The front sleeve has a gold foil sheen; the record slides out and spins while it plays; every track plays. Full Spotify player tucked underneath. |
+| Reels | Pinned sideways strip, chips above each video with real view counts. |
+| VAPI 19:31 | The four window frames as a scroll-driven VHS tape: hard cuts with tape tears, scanlines, a timecode that runs from 19:31. |
+| Darkroom | The night shoot through five processes (gold leaf, ASCII, halftone, live glitch, raw); a lens shows the raw photo under the pointer; click for a lightbox. |
+| Scrapbook | Cut-out stickers, taped prints and gold stamps you can drag around; shuffle the table. |
+| WRLD | Manifesto fills with gold over the fog-carts night photo, which cuts to the fireworks at the end. |
+| The room | hairline figures (MIT, `vendor/`) in gold. |
+| Footer | Your photos trail behind the cursor over a giant ASCII SCRP. |
+
+Photos live in `assets/photos/` (`-sm` is the small size), cut-outs in `assets/cutouts/`, covers in `assets/covers/`.
+Every animation has a `prefers-reduced-motion` fallback.
 
 ## Skills installed for future work (`.claude/skills/`)
 

@@ -1,5 +1,8 @@
 // SCRP — motion and VFX. No framework; one shared ASCII engine drives every canvas.
 import { turntable, terrain, keyboard, phosphor } from "../vendor/hairline.js";
+import { mountPlayer, playRelease } from "./player.js";
+import { mountCrate } from "./discography.js";
+import { heroFigure, flipbook, darkroom, scrapbook, panorama, trail } from "./photos.js";
 
 const D = window.SCRP;
 if (window.SCRP_REELS?.length) D.reels = window.SCRP_REELS;
@@ -183,8 +186,9 @@ function heroField() {
       let cc = c;
       if (glitchRows && t < glitchRows.until && r > glitchRows.a && r < glitchRows.a + glitchRows.b) cc += glitchRows.off;
       const y = r * F.aspect;
-      const l = liquid(cc, y, t);
-      const e = F.energy(c, r);
+      const A = window.SCRP_AUDIO || { level: 0, bass: 0 };
+      const l = liquid(cc, y, t + A.bass * 0.8);
+      const e = F.energy(c, r) + A.bass * 0.35 * Math.exp(-((c - F.cols / 2) ** 2 + ((r - F.rows / 2) * F.aspect) ** 2) / (F.cols * F.cols * 0.08));
       // the pointer pulls the letters like a lens
       const m = F.maskAt(cc + (c - F.mouse.x) * e * 0.25, r + (r - F.mouse.y) * e * 0.25);
       const base = Math.pow(l, 3.2) * 0.55;
@@ -199,50 +203,6 @@ function heroGlitch() {
   if (!h || reduced) return;
   h.classList.add("is-glitch");
   setTimeout(() => h.classList.remove("is-glitch"), 160);
-}
-
-function discField() {
-  const canvas = $(".disc");
-  // label mask: a separate tiny canvas, rotated in sample space
-  const label = document.createElement("canvas"); label.width = label.height = 128;
-  const lx = label.getContext("2d");
-  const paintLabel = () => {
-    lx.clearRect(0, 0, 128, 128);
-    lx.fillStyle = "#fff"; lx.textAlign = "center"; lx.textBaseline = "middle";
-    lx.font = '900 54px "Big Shoulders Display", Impact, sans-serif'; lx.fillText("SCRP", 64, 64);
-    labelData = lx.getImageData(0, 0, 128, 128).data;
-  };
-  let labelData; paintLabel();
-  document.fonts?.ready.then(paintLabel);
-  let spin = 0, vel = 0.6, last = 0, drag = null;
-  canvas.parentElement.addEventListener("pointerdown", e => (drag = { x: e.clientX, v: vel }));
-  addEventListener("pointermove", e => { if (drag) { vel = clamp(drag.v + (e.clientX - drag.x) * 0.02, -8, 8); } });
-  addEventListener("pointerup", () => (drag = null));
-  const f = new AsciiField(canvas, {
-    cell: 11,
-    sample(c, r, t, F) {
-      if (r === 0 && c === 0) { const dt = t - last; last = t; spin += vel * dt; if (!drag) vel = lerp(vel, 0.6, 0.02); }
-      const cx = F.cols / 2, cy = F.rows / 2;
-      const dx = (c - cx) / cx, dy = ((r - cy) * F.aspect) / cx;
-      const d = Math.hypot(dx, dy);
-      if (d > 0.96) return 0;
-      const a = Math.atan2(dy, dx);
-      if (d < 0.34) { // the label
-        const ra = a - spin, rr = d / 0.34;
-        const px = (64 + Math.cos(ra) * rr * 64) | 0, py = (64 + Math.sin(ra) * rr * 64) | 0;
-        const on = labelData[(clamp(py, 0, 127) * 128 + clamp(px, 0, 127)) * 4 + 3] / 255;
-        return d < 0.03 ? 0 : 0.55 + on * 0.45;
-      }
-      if (d < 0.36) return 0.1;
-      // grooves, a fixed light catching them, and a little noise that turns with the record
-      const groove = 0.5 + 0.5 * Math.sin(d * 140);
-      const light = Math.pow(Math.abs(Math.cos(a - 0.8)), 14) * 0.85;
-      const grain = 0.5 + 0.5 * Math.sin((a - spin) * 9 + d * 30);
-      return 0.12 + groove * 0.12 + light * (0.4 + groove * 0.4) + grain * 0.08 + F.energy(c, r) * 0.4;
-    },
-    sheen: false
-  });
-  fields.push(f);
 }
 
 function wrldField() {
@@ -342,7 +302,7 @@ function cursor() {
     if (Math.hypot(dx, dy) > 6 && parts.length < 140)
       parts.push({ x, y, vx: dx * 0.04 + (Math.random() - 0.5), vy: dy * 0.04 - Math.random(), life: 1, ch: RAMP[12 + ((Math.random() * 9) | 0)] });
   });
-  document.addEventListener("pointerover", e => cur.classList.toggle("is-hover", !!e.target.closest("a, button, .reel, .machine, .disc-wrap")));
+  document.addEventListener("pointerover", e => cur.classList.toggle("is-hover", !!e.target.closest("a, button, .reel, .machine, .sleeve, .scrap, .dr-tile")));
   let tick = 0;
   const frame = () => {
     cx = lerp(cx, x, 0.22); cy = lerp(cy, y, 0.22);
@@ -453,59 +413,6 @@ function reels() {
   addEventListener("scroll", onScroll, { passive: true });
 }
 
-/* ----------------------------------------------------------------- music */
-function renderTracks(list) {
-  const ol = $(".tracklist");
-  ol.innerHTML = list.map((t, i) => `<li class="track">
-    <a href="${escapeHtml(t.url || D.links.apple)}" target="_blank" rel="noopener" data-art="${escapeHtml(t.art || "")}" data-title="${escapeHtml(t.title)}">
-      <span class="track-no">S/${String(i + 1).padStart(2, "0")}</span>
-      <span class="track-title">${escapeHtml(t.title)}</span>
-      <span class="track-kind">${escapeHtml(t.kind || "")}</span>
-      <span class="track-year">${escapeHtml(t.year || "")}</span>
-    </a></li>`).join("");
-  let img = $(".track-float");
-  if (!img) { img = document.createElement("img"); img.className = "track-float"; img.alt = ""; img.setAttribute("aria-hidden", "true"); document.body.appendChild(img); }
-  const now = $("[data-now]");
-  let x = 0, y = 0, fx = 0, fy = 0, raf;
-  const follow = () => { fx = lerp(fx, x, 0.15); fy = lerp(fy, y, 0.15); img.style.left = fx + "px"; img.style.top = fy + "px"; raf = requestAnimationFrame(follow); };
-  $$(".track a", ol).forEach(a => {
-    a.addEventListener("pointerenter", e => {
-      if (a.dataset.art && finePointer) { img.src = a.dataset.art; img.classList.add("is-on"); fx = x = e.clientX; fy = y = e.clientY; cancelAnimationFrame(raf); follow(); }
-      now.textContent = a.dataset.title;
-      scramble($(".track-title", a), a.dataset.title, 380);
-    });
-    a.addEventListener("pointermove", e => { x = e.clientX; y = e.clientY; });
-    a.addEventListener("pointerleave", () => { img.classList.remove("is-on"); cancelAnimationFrame(raf); });
-  });
-  reveal($$(".track", ol));
-}
-
-// Apple's public catalogue, loaded live in the visitor's browser (JSONP, no key needed).
-function appleCatalogue() {
-  if (D.tracks?.length) renderTracks(D.tracks);
-  if (D.liveCatalogue === false) return;
-  const cb = "scrpItunes" + Date.now();
-  window[cb] = data => {
-    delete window[cb];
-    const items = (data.results || []).filter(x => x.wrapperType === "collection");
-    const seen = new Set();
-    const list = items
-      .sort((a, b) => new Date(b.releaseDate) - new Date(a.releaseDate))
-      .filter(x => { const k = x.collectionName.replace(/ - (Single|EP)$/i, ""); if (seen.has(k)) return false; seen.add(k); return true; })
-      .map(x => ({
-        title: x.collectionName.replace(/ - (Single|EP)$/i, ""),
-        kind: /- EP$/i.test(x.collectionName) ? "ep" : x.trackCount <= 3 ? "single" : "album",
-        year: x.releaseDate ? new Date(x.releaseDate).getFullYear() : "",
-        url: x.collectionViewUrl, art: (x.artworkUrl100 || "").replace("100x100bb", "600x600bb")
-      }));
-    if (list.length) renderTracks(list);
-  };
-  const s = document.createElement("script");
-  s.src = `https://itunes.apple.com/lookup?id=${D.appleArtistId}&entity=album&limit=60&callback=${cb}`;
-  s.onerror = () => delete window[cb];
-  document.body.appendChild(s);
-}
-
 /* -------------------------------------------------------------- machines */
 function machines() {
   const make = { turntable, terrain, keyboard, phosphor };
@@ -553,7 +460,7 @@ function nav() {
 fillContent();
 scrambles();
 reels();
-reveal($$(".section-head, .reel, .music-grid, .machine, .foot-inner"));
+reveal($$(".section-head, .reel, .crate-detail, .machine, .foot-inner, .vapi-copy"));
 nav();
 magnetic();
 cursor();
@@ -563,10 +470,13 @@ loader().then(() => {
   scramble($(".hero-line"), D.line, 900);
 });
 fontsReady.then(() => {
-  heroField(); discField(); wrldField(); footField();
+  heroField(); wrldField(); footField();
   fields.forEach(f => f.buildMask());
   if (!reduced) requestAnimationFrame(loop);
   else fields.forEach(f => f.draw(4));
 });
-appleCatalogue();
+mountPlayer();
+mountCrate();
+heroFigure(); flipbook(); darkroom(); scrapbook(); panorama(); trail();
+document.querySelectorAll("[data-play-latest]").forEach(b => b.addEventListener("click", () => window.SCRP_CATALOG && playRelease(window.SCRP_CATALOG[0])));
 try { machines(); } catch (e) { console.warn("hairline", e); }
