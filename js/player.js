@@ -117,7 +117,7 @@ export function mountPlayer() {
     const W = viz.width, H = viz.height, n = 32;
     vctx.clearRect(0, 0, W, H);
     const grad = vctx.createLinearGradient(0, H, 0, 0);
-    grad.addColorStop(0, "#8a6414"); grad.addColorStop(0.6, "#e8b931"); grad.addColorStop(1, "#fff6d6");
+    grad.addColorStop(0, "#8c8600"); grad.addColorStop(0.6, "#fff200"); grad.addColorStop(1, "#ff2d2d");
     vctx.fillStyle = grad;
     let live = false;
     if (analyser && audioState.playing) { analyser.getByteFrequencyData(freq); live = freq.some(v => v > 0); }

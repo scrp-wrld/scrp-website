@@ -35,7 +35,7 @@ It writes `js/reels.js` (real titles, tags, dates and view counts) and downloads
 | Player | Sticky bar on every screen: real 30s previews, queue across all releases, live frequency visualiser, spinning cover, seek, space to play/pause. |
 | The crate | 3D coverflow of every release (drag, wheel, arrow keys, filter by album/EP/single). The front sleeve has a gold foil sheen; the record slides out and spins while it plays; every track plays. Full Spotify player tucked underneath. |
 | Reels | Pinned sideways strip, chips above each video with real view counts. |
-| VAPI 19:31 | The four window frames as a scroll-driven VHS tape: hard cuts with tape tears, scanlines, a timecode that runs from 19:31. |
+| 19:31 | The four window frames as a scroll-driven VHS tape: hard cuts with tape tears, scanlines, a timecode that runs from 19:31. |
 | Darkroom | The night shoot through five processes (gold leaf, ASCII, halftone, live glitch, raw); a lens shows the raw photo under the pointer; click for a lightbox. |
 | Scrapbook | Cut-out stickers, taped prints and gold stamps you can drag around; shuffle the table. |
 | WRLD | Manifesto fills with gold over the fog-carts night photo, which cuts to the fireworks at the end. |

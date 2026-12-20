@@ -17,7 +17,7 @@ window.SCRP = {
   name: "SCRP",
   spoken: "Scrap",
   handle: "@scrpwrld",
-  line: "Hip hop pulled out of the scrap and beaten into gold.",
+  line: "412201, the album. Out now on every platform.",
 
   links: {
     spotify: "https://open.spotify.com/artist/6hTsHCXhKOZ6RHeFFCGOYm",
@@ -42,8 +42,8 @@ window.SCRP = {
   // Releases and tracks live in js/catalog.js (pulled from Apple Music).
 
   manifesto: [
-    "Out of the scrap.",
-    "Into the gold."
+    "Janta kon ji?",
+    "Freedom is not given."
   ],
 
   contact: "" // booking email, e.g. "booking@example.com"

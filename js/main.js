@@ -1,7 +1,7 @@
 // SCRP — motion and VFX. No framework; one shared ASCII engine drives every canvas.
 import { mountPlayer, playRelease } from "./player.js";
 import { mountCrate } from "./discography.js";
-import { heroFigure, flipbook, darkroom, scrapbook, panorama, trail } from "./photos.js";
+import { heroFigure, flipbook, scrapbook, panorama, trail } from "./photos.js";
 
 const D = window.SCRP;
 if (window.SCRP_REELS?.length) D.reels = window.SCRP_REELS;
@@ -19,7 +19,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // The ramp ends in the initials: the densest gold is always S C R P.
 const RAMP = " .,:;-~=+*xcrsSCRP$#@";
 const GLITCH = "SCRP$#@%&*+=/\\<>[]01";
-const GOLDS = ["#2a1d05", "#4a3307", "#6e4e0f", "#8a6414", "#a97c19", "#c9971f", "#e0ad2a", "#e8b931", "#f5c94a", "#ffd86b", "#ffe9a8", "#fff6d6"];
+// grey to electric yellow: the 412201 cover, in characters
+const GOLDS = ["#1c1c1a", "#2a2a26", "#3b3a33", "#55533f", "#7a7536", "#a39c1c", "#c9c000", "#e3d900", "#f5ea00", "#fff200", "#fff76a", "#ffffff"];
 
 /* ------------------------------------------------------------------ content */
 function fillContent() {
@@ -224,7 +225,7 @@ function footField() {
   const canvas = $(".foot-field");
   const f = new AsciiField(canvas, {
     cell: 12,
-    mask: "SCRP",
+    mask: "SCRAP",
     sample(c, r, t, F) {
       const e = F.energy(c, r);
       // pointer scatters the letters: sample the mask from a displaced point
@@ -241,24 +242,13 @@ function footField() {
 function loader() {
   const el = $(".loader");
   if (reduced || sessionStorage.getItem("scrp-seen")) { el.classList.add("is-skipped"); return Promise.resolve(); }
-  const pre = $(".loader-ascii"), count = $(".loader-count span");
-  const art = [
-    " ######   ######  ######   ###### ",
-    "##       ##       ##   ##  ##   ##",
-    " #####   ##       ######   ###### ",
-    "     ##  ##       ##  ##   ##     ",
-    "######    ######  ##   ##  ##     "
-  ];
+  const count = $(".loader-count span"), tag = $(".loader-logo");
   return new Promise(resolve => {
     const start = performance.now(), dur = 1700;
     const tick = now => {
       const p = clamp((now - start) / dur, 0, 1);
       count.textContent = String(Math.round(p * 100)).padStart(3, "0");
-      pre.textContent = art.map((row, ri) => [...row].map((ch, ci) => {
-        if (ch === " ") return " ";
-        const k = (ci / row.length + ri * 0.05);
-        return k < p ? RAMP[RAMP.length - 1 - ((ci + ri) % 4)] : GLITCH[(Math.random() * GLITCH.length) | 0];
-      }).join("")).join("\n");
+      tag.style.setProperty("--p", p.toFixed(3)); // the yellow fills the tag left to right, like a spray pass
       if (p < 1) requestAnimationFrame(tick);
       else { sessionStorage.setItem("scrp-seen", "1"); setTimeout(() => { el.classList.add("is-done"); resolve(); }, 250); }
     };
@@ -458,7 +448,7 @@ fillContent();
 scrambles();
 reels();
 // section numbers follow what is actually on the page
-$$("main > section:not([hidden]) .section-no").forEach((el, i) => (el.textContent = `S/${String(i + 1).padStart(2, "0")}`));
+$$("main > section:not([hidden]) .section-no").forEach((el, i) => (el.textContent = String(i + 1).padStart(2, "0")));
 reveal($$(".section-head, .reel, .crate-detail, .foot-inner, .vapi-copy"));
 nav();
 magnetic();
@@ -476,5 +466,5 @@ fontsReady.then(() => {
 });
 mountPlayer();
 mountCrate();
-heroFigure(); flipbook(); darkroom(); scrapbook(); panorama(); trail();
+heroFigure(); flipbook(); scrapbook(); panorama(); trail();
 document.querySelectorAll("[data-play-latest]").forEach(b => b.addEventListener("click", () => window.SCRP_CATALOG && playRelease(window.SCRP_CATALOG[0])));

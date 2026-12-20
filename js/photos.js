@@ -1,4 +1,4 @@
-// SCRP photo effects: hero cutout + pose echoes, VAPI 19:31 VHS flipbook, darkroom lookbook,
+// SCRAP photo effects: hero cutout, 19:31 window VHS flipbook,
 // scrapbook of draggable cut-outs, night panorama and a photo trail. Every image is SCRP's own.
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -7,7 +7,6 @@ const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const P = n => `assets/photos/${n}.webp`, PS = n => `assets/photos/${n}-sm.webp`, C = n => `assets/cutouts/${n}.webp`;
-const GOLDS = [[7, 6, 4], [42, 29, 5], [74, 51, 7], [138, 100, 20], [201, 151, 31], [232, 185, 49], [255, 216, 107], [255, 246, 214]];
 const RAMP = " .,:;-~=+*xcrsSCRP$#@";
 const load = src => new Promise((res, rej) => { const i = new Image(); i.decoding = "async"; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 const progressOf = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / (el.offsetHeight - innerHeight || 1), 0, 1); };
@@ -35,7 +34,7 @@ export function heroFigure() {
   tick();
 }
 
-/* ----------------------------------------------------- VAPI 19:31 flipbook */
+/* ----------------------------------------------------- 19:31 window flipbook */
 export function flipbook() {
   const sec = $(".vapi"); if (!sec) return;
   const canvas = $(".vapi-canvas", sec), ctx = canvas.getContext("2d");
@@ -75,144 +74,6 @@ export function flipbook() {
   if (!reduced) { const loop = () => { draw(); requestAnimationFrame(loop); }; loop(); }
 }
 
-/* ------------------------------------------------------------- darkroom */
-// one frame per look: the shoot has near-identical bursts, so only the strongest of each is shown
-const SHOOT = ["shoot-10", "shoot-05", "shoot-09", "shoot-13", "shoot-08", "shoot-15", "shoot-07", "shoot-18", "shoot-22"];
-const FX = {
-  gold(src, W, H, ctx) {
-    ctx.drawImage(src, 0, 0, W, H);
-    const d = ctx.getImageData(0, 0, W, H), a = d.data;
-    for (let i = 0; i < a.length; i += 4) {
-      let l = (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255;
-      l = clamp((l - 0.04) * 1.35, 0, 1) ** 0.85;
-      const f = l * (GOLDS.length - 1), k = f | 0, t = f - k, c0 = GOLDS[k], c1 = GOLDS[Math.min(k + 1, GOLDS.length - 1)];
-      a[i] = lerp(c0[0], c1[0], t); a[i + 1] = lerp(c0[1], c1[1], t); a[i + 2] = lerp(c0[2], c1[2], t);
-    }
-    ctx.putImageData(d, 0, 0);
-  },
-  ascii(src, W, H, ctx) {
-    const cell = Math.max(6, Math.round(W / 70)), cw = cell * 0.6;
-    const cols = Math.ceil(W / cw), rows = Math.ceil(H / cell);
-    const s = document.createElement("canvas"); s.width = cols; s.height = rows;
-    const sx = s.getContext("2d", { willReadFrequently: true }); sx.drawImage(src, 0, 0, cols, rows);
-    const a = sx.getImageData(0, 0, cols, rows).data;
-    ctx.fillStyle = "#070604"; ctx.fillRect(0, 0, W, H);
-    ctx.font = `700 ${cell}px "JetBrains Mono", monospace`; ctx.textBaseline = "top";
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const i = (r * cols + c) * 4;
-      const l = clamp(((a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255 - 0.03) * 1.6, 0, 1);
-      if (l < 0.05) continue;
-      const g = GOLDS[Math.min(GOLDS.length - 1, 2 + Math.round(l * 5))];
-      ctx.fillStyle = `rgb(${g[0]},${g[1]},${g[2]})`;
-      ctx.fillText(RAMP[Math.round(l * (RAMP.length - 1))], c * cw, r * cell);
-    }
-  },
-  halftone(src, W, H, ctx) {
-    const step = Math.max(5, Math.round(W / 90));
-    const cols = Math.ceil(W / step) + 2, rows = Math.ceil(H / step) + 2;
-    const s = document.createElement("canvas"); s.width = cols; s.height = rows;
-    const sx = s.getContext("2d", { willReadFrequently: true }); sx.drawImage(src, 0, 0, cols, rows);
-    const a = sx.getImageData(0, 0, cols, rows).data;
-    ctx.fillStyle = "#070604"; ctx.fillRect(0, 0, W, H);
-    const grad = ctx.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, "#c9971f"); grad.addColorStop(0.45, "#fff6d6"); grad.addColorStop(0.55, "#ffd86b"); grad.addColorStop(1, "#8a6414");
-    ctx.fillStyle = grad;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const i = (r * cols + c) * 4;
-      const l = clamp(((a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255) * 1.5, 0, 1);
-      const rad = l * step * 0.62;
-      if (rad < 0.4) continue;
-      ctx.beginPath(); ctx.arc(c * step + (r % 2) * step * 0.5, r * step, rad, 0, Math.PI * 2); ctx.fill();
-    }
-  },
-  glitch(src, W, H, ctx, t = 0) {
-    ctx.drawImage(src, 0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.5;
-    ctx.drawImage(src, 6 + Math.sin(t) * 4, 0, W, H);
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-    for (let k = 0; k < 7; k++) {
-      const sy = ((Math.sin(t * 3 + k * 7) + 1) / 2) * H, sh = 3 + ((k * 37) % 30);
-      ctx.drawImage(ctx.canvas, 0, sy, W, sh, ((k * 53) % 40) - 20, sy, W, sh);
-    }
-    ctx.fillStyle = "rgba(232,185,49,.08)";
-    for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
-  },
-  raw(src, W, H, ctx) { ctx.drawImage(src, 0, 0, W, H); }
-};
-
-export function darkroom() {
-  const sec = $(".darkroom"); if (!sec) return;
-  const grid = $(".dr-grid", sec);
-  let mode = "gold";
-  grid.innerHTML = SHOOT.map((n, i) => `<figure class="dr-tile" data-n="${n}" data-i="${i}">
-      <button class="dr-open" aria-label="Open photo ${i + 1} of ${SHOOT.length}"><canvas></canvas></button>
-    </figure>`).join("");
-  const tiles = $$(".dr-tile", grid).map(el => ({ el, canvas: $("canvas", el), img: null, cache: {}, lens: null }));
-
-  const render = (t, time = 0) => {
-    if (!t.img) return;
-    const d = Math.min(devicePixelRatio || 1, 2);
-    const W = Math.round(t.canvas.clientWidth * d), H = Math.round(W * t.img.height / t.img.width);
-    if (!W) return;
-    if (t.canvas.width !== W) { t.canvas.width = W; t.canvas.height = H; t.cache = {}; }
-    const ctx = t.canvas.getContext("2d", { willReadFrequently: true });
-    if (mode === "glitch") FX.glitch(t.img, W, H, ctx, time);
-    else {
-      if (!t.cache[mode]) { const c = document.createElement("canvas"); c.width = W; c.height = H; FX[mode](t.img, W, H, c.getContext("2d", { willReadFrequently: true })); t.cache[mode] = c; }
-      ctx.drawImage(t.cache[mode], 0, 0);
-    }
-    if (t.lens && mode !== "raw") { // the developing lens: raw photo under the pointer
-      ctx.save(); ctx.beginPath(); ctx.arc(t.lens.x * d, t.lens.y * d, 90 * d, 0, Math.PI * 2); ctx.clip();
-      ctx.drawImage(t.img, 0, 0, W, H); ctx.restore();
-      ctx.strokeStyle = "#ffd86b"; ctx.lineWidth = 1.5 * d;
-      ctx.beginPath(); ctx.arc(t.lens.x * d, t.lens.y * d, 90 * d, 0, Math.PI * 2); ctx.stroke();
-    }
-  };
-
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    const t = tiles.find(x => x.el === e.target); io.unobserve(e.target);
-    load(PS(t.el.dataset.n)).then(img => { t.img = img; t.canvas.style.aspectRatio = `${img.width} / ${img.height}`; requestAnimationFrame(() => render(t)); });
-  }), { rootMargin: "300px" });
-  tiles.forEach(t => io.observe(t.el));
-  addEventListener("resize", () => tiles.forEach(t => render(t)));
-
-  tiles.forEach(t => {
-    t.el.addEventListener("pointermove", e => { if (!fine) return; const r = t.canvas.getBoundingClientRect(); t.lens = { x: e.clientX - r.left, y: e.clientY - r.top }; render(t, performance.now() / 300); });
-    t.el.addEventListener("pointerleave", () => { t.lens = null; render(t); });
-    $(".dr-open", t.el).addEventListener("click", () => lightbox(SHOOT, +t.el.dataset.i));
-  });
-  // glitch keeps moving
-  const loop = () => { if (mode === "glitch" && !reduced) tiles.forEach(t => { if (t.img && t.el.getBoundingClientRect().top < innerHeight && t.el.getBoundingClientRect().bottom > 0) render(t, performance.now() / 400); }); requestAnimationFrame(loop); };
-  loop();
-
-  $$(".dr-modes button", sec).forEach(b => b.addEventListener("click", () => {
-    mode = b.dataset.mode;
-    $$(".dr-modes button", sec).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    tiles.forEach((t, i) => setTimeout(() => render(t), reduced ? 0 : i * 35)); // develops tile by tile
-  }));
-}
-
-/* ------------------------------------------------------------- lightbox */
-let lb;
-export function lightbox(list, i) {
-  if (!lb) {
-    lb = document.createElement("dialog"); lb.className = "lb";
-    lb.innerHTML = `<img alt=""><div class="lb-bar"><span class="lb-n"></span>
-      <button class="lb-prev" aria-label="Previous photo">Prev</button><button class="lb-next" aria-label="Next photo">Next</button>
-      <button class="lb-close" aria-label="Close">Close</button></div>`;
-    document.body.appendChild(lb);
-    $(".lb-close", lb).onclick = () => lb.close();
-    lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
-    lb.addEventListener("keydown", e => { if (e.key === "ArrowRight") lb._go(1); if (e.key === "ArrowLeft") lb._go(-1); });
-    $(".lb-prev", lb).onclick = () => lb._go(-1); $(".lb-next", lb).onclick = () => lb._go(1);
-  }
-  lb._go = d => { lb._i = (lb._i + d + lb._list.length) % lb._list.length; paint(); };
-  const paint = () => { const img = $("img", lb); img.src = P(lb._list[lb._i]); img.alt = `SCRP, photo ${lb._i + 1}`; $(".lb-n", lb).textContent = `S/${String(lb._i + 1).padStart(2, "0")}`; };
-  lb._list = list; lb._i = i; paint();
-  lb.showModal();
-}
-
 /* ------------------------------------------------------------- scrapbook */
 const SCRAPS = [
   { type: "print", src: "portrait-fist", x: 6, y: 8, r: -7, w: 22, cap: "the fist" },
@@ -234,7 +95,7 @@ export function scrapbook() {
   let z = 10;
   table.innerHTML = SCRAPS.map((s, i) => {
     const style = `--x:${s.x};--y:${s.y};--r:${s.r}deg;--w:${s.w || 10}%`;
-    if (s.type === "stamp") return `<div class="scrap stamp" style="${style}" data-i="${i}" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="ring${i}" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="36" class="in"/><text><textPath href="#ring${i}">SCRP WRLD / OUT OF THE SCRAP / </textPath></text><text x="60" y="76" text-anchor="middle" class="s">S</text></svg></div>`;
+    if (s.type === "stamp") return `<div class="scrap stamp" style="${style}" data-i="${i}" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="ring${i}" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="36" class="in"/><text><textPath href="#ring${i}">SCRAP · 412201 · FTC · JANTA · </textPath></text><text x="60" y="76" text-anchor="middle" class="s">&gt;</text></svg></div>`;
     if (s.type === "cut") return `<div class="scrap cut" style="${style}" data-i="${i}"><img src="${C(s.src)}" alt="" draggable="false" loading="lazy"></div>`;
     return `<figure class="scrap print" style="${style}" data-i="${i}"><span class="tape" aria-hidden="true"></span><img src="${PS(s.src)}" alt="" draggable="false" loading="lazy"><figcaption>${s.cap}</figcaption></figure>`;
   }).join("");
