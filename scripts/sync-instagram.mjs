@@ -10,13 +10,25 @@
 //
 // --download saves each reel's video and cover into assets/reels/ so the site does not depend
 // on Instagram's expiring CDN links (recommended: videos then autoplay on hover).
-import { writeFile, mkdir } from "node:fs/promises";
+//
+// reels.config.json at the repo root decides what shows:
+//   limit      how many reels the site shows
+//   skip       shortcodes (the part after instagram.com/reel/) that never show, e.g. comedy reels
+//   skipWords  a reel whose caption contains any of these (case-insensitive) is left out
+//   pin        shortcodes that always come first, in this order
+import { writeFile, mkdir, readFile, readdir, unlink } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
-const limit = Number(args[args.indexOf("--limit") + 1]) || 9;
+const config = JSON.parse(await readFile(path.join(root, "reels.config.json"), "utf8").catch(() => "{}"));
+const limit = Number(args[args.indexOf("--limit") + 1]) || config.limit || 9;
+const skip = new Set(config.skip || []);
+const skipWords = (config.skipWords || []).map(w => w.toLowerCase());
+const pin = config.pin || [];
+const codeOf = m => (m.permalink?.match(/\/(?:reel|p)\/([^/?]+)/) || [])[1] || "";
+const wanted = m => !skip.has(codeOf(m)) && !skipWords.some(w => (m.caption || "").toLowerCase().includes(w));
 const download = args.includes("--download");
 const token = process.env.IG_TOKEN;
 // Instagram Login tokens start with "IG"; Facebook Login tokens use the Facebook graph host.
@@ -69,12 +81,18 @@ const titleFrom = (caption, i) => {
 const id = await igUserId();
 const fields = "id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp";
 let items = [], next = `${id}/media?fields=${fields}&limit=50`;
-while (next && items.length < limit) {
+let scanned = 0;
+// keep paging until enough reels pass the filter (and every pinned reel is found), up to 200 posts
+while (next && scanned < 200 && (items.length < limit || pin.some(c => !items.some(m => codeOf(m) === c)))) {
   const page = await get(next);
-  items.push(...page.data.filter(m => m.media_product_type === "REELS" || m.media_type === "VIDEO"));
+  scanned += page.data.length;
+  const vids = page.data.filter(m => m.media_product_type === "REELS" || m.media_type === "VIDEO");
+  vids.filter(m => !wanted(m)).forEach(m => console.log(`    skip  ${m.permalink}`));
+  items.push(...vids.filter(wanted));
   next = page.paging?.next ? page.paging.next.replace(/^https:\/\/[^/]+\/v[\d.]+\//, "").replace(/[?&]access_token=[^&]*/, "") : null;
 }
-items = items.slice(0, limit);
+const rank = m => { const i = pin.indexOf(codeOf(m)); return i < 0 ? pin.length : i; };
+items = items.map((m, i) => [m, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([m]) => m).slice(0, limit);
 if (download) await mkdir(path.join(root, "assets/reels"), { recursive: true });
 
 const reels = [];
@@ -97,6 +115,12 @@ for (const [i, m] of items.entries()) {
   }
   reels.push(reel);
   console.log(`${String(i + 1).padStart(2)}  ${reel.views ?? "?"} views  ${m.permalink}`);
+}
+
+if (download) {
+  // drop media of reels that are no longer shown, so the repo does not keep growing
+  const keep = new Set(reels.flatMap(r => [r.src, r.poster]).filter(f => f.startsWith("assets/reels/")).map(f => path.basename(f)));
+  for (const f of await readdir(path.join(root, "assets/reels"))) if (!f.startsWith(".") && !keep.has(f)) await unlink(path.join(root, "assets/reels", f));
 }
 
 const out = `// Written by scripts/sync-instagram.mjs on ${new Date().toISOString().slice(0, 10)}. Re-run it to refresh view counts.\nwindow.SCRP_REELS = ${JSON.stringify(reels, null, 2)};\n`;

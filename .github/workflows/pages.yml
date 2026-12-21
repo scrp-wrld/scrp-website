@@ -4,6 +4,10 @@ on:
   push:
     branches: [claude/affectionate-shannon-1nc7oy, main]
   workflow_dispatch:
+  # a push made by another workflow does not trigger this one, so redeploy after each reel sync
+  workflow_run:
+    workflows: ["Sync Instagram reels"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -16,6 +20,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

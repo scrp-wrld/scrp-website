@@ -19,13 +19,25 @@ Instagram only serves reels and view counts to a logged-in owner, so the sync us
 
 1. Make @scrpwrld a professional account (Instagram app: Settings, Account type and tools, Switch to professional).
 2. At developers.facebook.com create an app, add "Instagram API with Instagram Login", and generate a long-lived token for @scrpwrld with `instagram_business_basic` and `instagram_business_manage_insights`.
-3. Run:
+3. In this repo on GitHub: Settings, Secrets and variables, Actions, New repository secret. Name it `IG_TOKEN` and paste the token.
+4. Actions, "Sync Instagram reels", Run workflow. After that it runs every day by itself, commits the new reels and view counts, and the site redeploys.
+
+Long-lived Instagram tokens last 60 days. When the daily sync starts failing, generate a new token and replace the secret.
+
+To pick what shows, edit `reels.config.json`:
+
+- `limit`: how many reels the site shows.
+- `skip`: shortcodes (the part after `instagram.com/reel/`) to hide, such as comedy reels.
+- `skipWords`: a reel whose caption contains any of these words is hidden. It already lists the usual comedy words and emoji.
+- `pin`: shortcodes that always come first, in this order.
+
+To run it on your own machine instead:
 
 ```bash
 IG_TOKEN=your_token npm run sync:instagram
 ```
 
-It writes `js/reels.js` (real titles, tags, dates and view counts) and downloads each video and cover into `assets/reels/`. Re-run it any time to refresh the numbers.
+It writes `js/reels.js` (real titles, tags, dates and view counts) and downloads each video and cover into `assets/reels/`, removing ones no longer shown.
 
 ## What's on the page
 

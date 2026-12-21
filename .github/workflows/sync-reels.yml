@@ -1,0 +1,43 @@
+name: Sync Instagram reels
+
+# Pulls the latest reels and real view counts from the Instagram Graph API once a day,
+# commits js/reels.js and assets/reels/, and the Pages workflow then redeploys the site.
+# Needs the repository secret IG_TOKEN (see README, "Reels"). Without it the job does nothing.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-reels
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pull reels from Instagram
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          if [ -z "$IG_TOKEN" ]; then
+            echo "::notice::IG_TOKEN is not set yet, so there is nothing to sync."
+            exit 0
+          fi
+          node scripts/sync-instagram.mjs --download
+      - name: Commit if anything changed
+        run: |
+          git add js/reels.js assets/reels
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync Instagram reels and view counts"
+          git push

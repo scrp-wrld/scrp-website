@@ -1,0 +1,6 @@
+{
+  "limit": 9,
+  "skip": [],
+  "skipWords": ["comedy", "funny", "prank", "meme", "joke", "sketch", "skit", "roast", "lol", "lmao", "haha", "😂", "🤣"],
+  "pin": []
+}
