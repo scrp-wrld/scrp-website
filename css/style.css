@@ -533,3 +533,33 @@ body { padding-bottom: 96px; }
   .vapi { height: auto; } .vapi-pin { position: relative; height: auto; min-height: 100svh; }
   .player.is-playing .player-cover, .crate-detail.is-spinning .vinyl-label { animation: none; }
 }
+
+/* about: the crawlable facts, set like a sleeve's back cover */
+.about { padding: clamp(100px, 13vw, 180px) 0 clamp(80px, 10vw, 140px); border-top: 1px solid var(--color-line); }
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 80px) clamp(28px, 5vw, 80px); }
+.about-grid > .section-head { grid-column: 1 / -1; margin-bottom: 0; }
+@media (max-width: 900px) { .about-grid { grid-template-columns: minmax(0, 1fr); } }
+.about-lede { margin: 8px 0 0; max-width: 60ch; font: 500 clamp(18px, 1.7vw, 22px)/1.5 var(--font-body); color: var(--color-bone); }
+.about-listen { margin: 0; color: var(--color-mute); }
+.about-listen a { color: var(--gold); }
+.about-h { margin: 0 0 16px; font: 800 16px var(--font-body); font-stretch: 85%; text-transform: uppercase; letter-spacing: .08em; color: var(--red); }
+.release-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+.release-list a {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 16px; align-items: baseline;
+  padding: 12px 4px; border-bottom: 1px solid var(--color-line); text-decoration: none; color: var(--color-bone); transition: color .2s, background-color .2s;
+}
+.release-list a:hover { color: var(--gold); background: var(--color-ink-2); }
+.release-list time { font-variant-numeric: tabular-nums; color: var(--color-mute); font-size: 14px; }
+.rl-title { font: 800 clamp(20px, 2vw, 26px)/1.1 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.rl-kind { font-size: 13px; color: var(--color-mute); white-space: nowrap; }
+.about-faq details { border-bottom: 1px solid var(--color-line); }
+.about-faq details:first-of-type { border-top: 1px solid var(--color-line); }
+.about-faq summary {
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; align-items: center;
+  padding: 16px 4px; font: 800 clamp(17px, 1.5vw, 20px)/1.3 var(--font-body); font-stretch: 90%; color: var(--color-bone);
+}
+.about-faq summary::-webkit-details-marker { display: none; }
+.about-faq summary::after { content: ">"; font: 900 22px/1 var(--font-display); color: var(--red); transition: transform .3s var(--ease-out); }
+.about-faq details[open] summary::after { transform: rotate(90deg); }
+.about-faq summary:hover { color: var(--gold); }
+.about-faq details p { margin: 0; padding: 0 4px 18px; max-width: 62ch; color: var(--color-mute); }

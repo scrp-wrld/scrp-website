@@ -22,10 +22,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Rebuild search data from the catalogue
+        run: node scripts/build-seo.mjs
       - name: Collect the static site
         run: |
           mkdir _site
-          cp -r index.html css js assets _site/
+          cp -r index.html css js assets robots.txt sitemap.xml llms.txt _site/
           [ -f CNAME ] && cp CNAME _site/ || true
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
